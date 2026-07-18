@@ -1,0 +1,23 @@
+{
+  "name": "my-harness",
+  "version": "0.1.0",
+  "description": "Evidence-gated software engineering workflows for Codex.",
+  "author": {
+    "name": "myHarness contributors"
+  },
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "myHarness",
+    "shortDescription": "Evidence-gated engineering workflows for Codex.",
+    "longDescription": "myHarness turns discovery into reviewable delivery with durable baselines, stories, approved designs, tests, and independent review.",
+    "developerName": "myHarness contributors",
+    "category": "Productivity",
+    "capabilities": ["Read", "Write"],
+    "defaultPrompt": [
+      "Bootstrap myHarness in this repository.",
+      "Use myHarness to create an engineering baseline from this discovery.",
+      "Use myHarness to implement the next confirmed Story."
+    ],
+    "brandColor": "#0F766E"
+  }
+}

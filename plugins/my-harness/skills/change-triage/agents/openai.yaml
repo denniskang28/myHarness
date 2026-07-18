@@ -1,0 +1,4 @@
+interface:
+  display_name: "Change Triage"
+  short_description: "Classify proposed fixes and small changes"
+  default_prompt: "Use $change-triage to classify this unexpected behavior or proposed change against the approved OC2 baseline."

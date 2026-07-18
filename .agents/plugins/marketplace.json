@@ -1,0 +1,20 @@
+{
+  "name": "my-harness",
+  "interface": {
+    "displayName": "myHarness Marketplace"
+  },
+  "plugins": [
+    {
+      "name": "my-harness",
+      "source": {
+        "source": "local",
+        "path": "./plugins/my-harness"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    }
+  ]
+}

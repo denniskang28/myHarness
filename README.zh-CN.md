@@ -1,0 +1,318 @@
+# myHarness：面向 Codex 的 Harness Engineering 系统
+
+[English](README.md)
+
+这是一个开源、运行在仓库内的 Codex 工程 harness。它把产品发现逐步转化为可审查的软件交付：可追溯的基线、可执行的 Stories、经批准的技术设计、实现、回归测试、独立评审和 Pull Request。
+
+它不是自动化代码工厂。产品范围、技术设计和最终交付始终由人负责。
+
+## 为什么要做这个项目
+
+Harness Engineering 正逐渐成为让 Coding Agent 更可靠的实践方向。但在开始这个项目时，我们找不到一个具体、端到端、可复用的开源实现，能够展示如何把这套理念真正落地为日常软件工程系统。
+
+这个项目就是这样的一个例子。它把关键上下文沉淀在仓库中，而不是只留在聊天记录里；它也在范围、设计、风险和交付之间设置明确的人工门禁。
+
+## 按场景选择入口
+
+| 你现在的情况 | 从哪里开始 | 你会得到什么 |
+| --- | --- | --- |
+| 正从一个想法或多轮讨论开始构建新系统。 | `discovery-to-prd` | 经批准的产品与架构基线，以及后续的 Story backlog。 |
+| 一批功能已经交付，出现 bug、小需求或预期之外的行为。 | `change-triage` | 有证据支撑的直接修复、follow-up Story 或基线更新路径。 |
+| 有 Claude Design 产物、Figma 导出、截图或 HTML 原型。 | `ui-reference-intake` 或 `partial-ui-reference-intake` | 可采纳的 UI 要求和一条安全的设计、实现路径。 |
+
+三条路径最终都收束到同一套交付契约：
+
+```mermaid
+flowchart LR
+    A["Confirmed Story"] --> B["Approved technical design"]
+    B --> C["Development"]
+    C --> D["Automated tests"]
+    D -- "fails" --> C
+    D -- "passes" --> E["Independent review"]
+    E --> F["Commit, push, and pull request"]
+```
+
+## 安装 myHarness
+
+myHarness 通过 Codex Plugin 加项目 bootstrap 的方式分发。Plugin 提供可复用的 skills；bootstrap 则安装 Story pipeline 所需的 5 个项目级 custom agents 和 run-log 模板。
+
+### 安装已发布版本
+
+仓库发布到 GitHub 后，通过 Marketplace 安装一个固定版本：
+
+```text
+codex plugin marketplace add denniskang28/myHarness --ref v0.1.0
+codex plugin add my-harness@my-harness
+```
+
+桌面端用户也可以在 Plugins Directory 中选择该 Marketplace 并安装 `myHarness`。安装后请新开一个 Codex task。
+
+### 从本地 checkout 安装
+
+贡献者或本地评估时，将当前仓库作为 Marketplace source，再安装 plugin：
+
+```text
+codex plugin marketplace add /absolute/path/to/myHarness
+codex plugin add my-harness@my-harness
+```
+
+### 不使用 plugin 的手动安装
+
+本地快速试用、离线环境或小团队可以直接复制项目配置。只有目标项目还没有 `.codex/` 目录时，才使用下面的命令：
+
+```text
+cp -R /absolute/path/to/myHarness/.codex /path/to/your-project/.codex
+```
+
+还需要复制 `story-pipeline-agent` 依赖的 run-log 模板：
+
+```text
+mkdir -p /path/to/your-project/docs/run-logs
+cp -R /absolute/path/to/myHarness/plugins/my-harness/assets/templates/docs/run-logs/. /path/to/your-project/docs/run-logs/
+```
+
+复制后，请在目标项目中新开 Codex task。目标项目已经有 `.codex/` 时，不要用这些命令覆盖它；应当有意识地比较和合并 agents、skills，并保留目标项目自身配置。需要版本化安装和升级时，应使用 Plugin 路径。
+
+### 初始化目标仓库
+
+在目标仓库中新开 Codex task，然后调用 bundled 的 `bootstrap-harness` skill：
+
+```text
+Bootstrap myHarness in this repository in project mode.
+```
+
+Project mode 只安装缺失的文件：
+
+```text
+.codex/agents/
+  design-agent.toml
+  dev-agent.toml
+  review-agent.toml
+  story-pipeline-agent.toml
+  test-agent.toml
+
+docs/run-logs/
+  README.md
+  index.md
+```
+
+它不会覆盖已有 agent 文件、`AGENTS.md`、基线、Stories、设计或日志。显式 force upgrade 前应先预览变更。Personal mode 会把 agents 安装到单个开发者的 `~/.codex/agents/`；但团队应默认采用 project mode，使安装后的 agents 能和仓库一起被审阅和提交。
+
+团队接入时应固定 release tag，而不是直接安装 `main`。编排式交付还需要可用的角色委派、Git 仓库和测试环境；如果要提交、推送或创建 Pull Request，还需要 Git 远程权限与凭据。
+
+## 快速开始：从发现到 Stories
+
+在目标 Git 仓库中确认 harness 已可用后，把问题陈述、访谈或讨论记录、产品约束、架构想法、已知风险和被否决的方案带入与 Codex 的对话。
+
+### 1. 生成可长期维护的基线
+
+```text
+Use discovery-to-prd skill to turn the current system analysis into repository baseline documents.
+```
+
+`discovery-to-prd` 通常会创建或更新 `AGENTS.md`，以及产品、架构、决策、Open Questions、测试、当前状态和工作流文档。它不会编写业务代码或详细 Stories。
+
+### 2. 先处理影响重大的 Open Questions
+
+不要因为已经有了一版 PRD 就立刻生成 Stories。先处理会实质影响产品范围、架构、权限、数据语义、公开 API 契约、依赖关系或测试策略的 Open Questions。完成讨论后，让 agent 同步基线，再明确批准它。
+
+```text
+PRD baseline approved.
+```
+
+不阻塞的疑问可以继续保留在 `docs/open-questions.md` 中；但只要某个 Story 的需求、依赖或可测试性不清楚，它就必须保持 `Blocked`，不能靠猜测进入实现。
+
+### 3. 生成 Features 和 Stories
+
+```text
+Use prd-to-stories skill to generate the initial features, stories, roadmap, and story test matrix from the approved baseline.
+```
+
+该步骤会生成有开发顺序和依赖关系的 backlog。每个 Story 都有独立的验收标准、所需测试级别、相关决策和 Open Questions 链接，以及例如 `S-001` 的稳定标识符。
+
+### 4. 通过 pipeline 实施一个 Story
+
+默认应由 pipeline 作为实施一个 Confirmed Story 的入口：
+
+```text
+Use story-pipeline-agent to implement S-001.
+```
+
+Pipeline 拥有设计门禁。已有当前 `Approved` 设计时，它会复用该设计；设计缺失、过期或不完整时，它会调用 `design-agent`。若关键设计决定需要人工批准，pipeline 会停在这个门禁处；批准设计后再继续运行 pipeline。用户也可以明确授权从 `Proposed` 设计开始实现。
+
+也可以选择先单独审阅设计，再启动完整交付流程：
+
+```text
+Use design-agent to design S-001.
+```
+
+设计批准后，再以相同的 Story ID 调用 `story-pipeline-agent`。当所需角色 agent、测试环境、Git remote 和凭据可用时，pipeline 工作流会要求协调者创建或确认功能分支，委派开发、测试和评审，记录运行过程，并在验证通过后创建 Pull Request。Pipeline 绝不会自动合并。
+
+## 场景一：从零到一开发产品
+
+```mermaid
+flowchart LR
+    A["Conversations, notes, constraints"] --> B["discovery-to-prd"]
+    B --> C["Draft baseline: PRD, architecture, decisions, OQs, testing"]
+    C --> D{"Material OQs resolved?"}
+    D -- "no" --> E["Human clarification and baseline reconciliation"]
+    E --> C
+    D -- "yes" --> F{"Baseline approved?"}
+    F -- "no" --> E
+    F -- "yes" --> G["prd-to-stories"]
+    G --> H["Features, Stories, roadmap, test matrix"]
+```
+
+当团队还在探索“要做什么”时，使用这条路径。目的不是把一段对话直接变成代码，而是让之后的每个 agent 和 reviewer 都能检查产品与工程契约。
+
+生成的基线会明确区分已确认需求、草案、待批准和已接受的决策、被否决的方案、范围外工作以及 Open Questions。这样可以避免一次讨论中的合理想法悄悄变成实现要求。
+
+## 场景二：一批 Stories 完成后的零星变更
+
+不要把所有看起来很小的请求都直接当作补丁。功能交付后，预期行为可能由 PRD、已接受决策、Story、设计、测试或当前实现定义。
+
+```text
+Use change-triage to analyze this request against the approved repository evidence:
+[describe the observed behavior, expected outcome, reproduction, and affected area]
+```
+
+`change-triage` 是只读的。它会把请求分类为 `Defect`、`Correction`、`Enhancement`、`New`、`Refactor` 或 `Investigation`；推荐 direct patch、Story 或 Feature；识别基线影响和风险门禁；然后停下来等待人工确认。
+
+当前 bundle 没有专门的 small-fix skill。得到已确认的 direct-patch 建议后，应遵循宿主仓库既有的修复和回归验证约定，不能把 triage 当成实现命令。
+
+```mermaid
+flowchart TD
+    A["Bug report or small request"] --> B["change-triage"]
+    B --> C{"Human confirms classification"}
+    C -- "bounded Defect or Refactor" --> D["Direct repair and regression verification"]
+    C -- "independent outcome" --> E["Linked follow-up Story"]
+    C -- "baseline semantics change" --> F["update-prd"]
+    F --> G{"Incremental baseline approved?"}
+    G -- "yes" --> H["prd-to-stories in incremental mode"]
+    H --> E
+    E --> I["Design, development, test, review"]
+```
+
+当已确认的变更会改变产品范围、业务规则、架构、API 或事件契约、权限、数据语义、PII 或外发策略，或已接受的决策时，先运行 `update-prd`，再在人工批准增量基线后运行 `prd-to-stories` 的增量模式。
+
+已实现的 Story 是历史证据。不要为了适应新请求而改写它的原意；应当创建一个关联的新 Story，并使用 `Extends`、`Modifies`、`Replaces` 或 `Supersedes` 等关系。
+
+## 场景三：用 Claude Design、Figma 或原型开发 UI
+
+Claude Design 产物、Figma 导出、截图、HTML/CSS 包和演示流程都是设计证据。它们不是生产代码，也不能覆盖已经批准的产品基线。
+
+整页、完整流程或原型包使用 full intake：
+
+```text
+Use ui-reference-intake to analyze this UI reference at [path or export].
+Create draft adoption notes only; do not implement or copy prototype code.
+```
+
+单个组件、状态或交互使用 scoped intake：
+
+```text
+Use partial-ui-reference-intake for the [component, state, or interaction] in [path or export].
+Map it to the existing repository requirements and recommend the next workflow.
+```
+
+当前 intake skills 接受本地 HTML、目录、CSS、JavaScript、资源、截图和用户说明。请导出 Figma frame 或提供其他可访问的参考，而不是假定系统已安装某个特定 Figma connector。
+
+```mermaid
+flowchart LR
+    A["UI reference"] --> B{"Whole flow or scoped element?"}
+    B -- "whole flow" --> C["ui-reference-intake"]
+    B -- "component, state, or interaction" --> D["partial-ui-reference-intake"]
+    C --> E["Visual reference, adopted requirements, demo-only behavior, OQs"]
+    D --> E
+    E --> F{"Baseline impact?"}
+    F -- "already approved" --> G["Update or confirm Story design"]
+    F -- "new or conflicting behavior" --> H["change-triage or update-prd"]
+    G --> I["Implementation, test, review"]
+    H --> I
+```
+
+默认情况下，UI intake 是只读的。它会区分视觉参考、产品行为、假数据或 demo 数据、原型专用代码、不安全行为和 Open Questions。默认不能把原型 HTML 或 JavaScript 复制到产品代码里。硬编码用户、租户、action ID、API 响应和 local storage 值都属于 demo 数据，除非仓库基线独立批准了它们。
+
+如果用户要求保存完整 intake，文档位于 `docs/design-references/ui/<prototype-slug>/`；局部参考说明则位于 `docs/design-references/ui/<prototype-slug>/notes/`。
+
+## 仓库中的文件体系
+
+分发仓库包含 Marketplace 和可安装 plugin：
+
+```text
+.agents/plugins/marketplace.json  myHarness Marketplace catalog
+plugins/my-harness/               Plugin manifest、skills、bootstrap assets 和 templates
+```
+
+bootstrap 随后安装项目级 agents，而工作流会在目标仓库内生成可长期维护的项目证据。后者应该和代码一起提交，确保未来工作不依赖聊天记忆。
+
+```text
+.codex/
+  agents/                         交付 pipeline 的角色定义
+  skills/                         可复用的工作流指令
+
+AGENTS.md                         项目级工程规则与事实来源
+
+docs/
+  prd.md                          产品基线
+  architecture.md                 系统边界和技术方向
+  decisions.md                    Accepted、Proposed、Rejected、Superseded 决策
+  open-questions.md               未解决问题及其影响
+  testing.md                      测试策略和 Story Test Matrix
+  current-state.md                当前阶段、风险和下一步建议
+  codex-workflow.md               仓库特定的 Codex 工作流
+  handoff/                        发现阶段的交接材料
+  features/                       Feature 级规划记录
+  stories/                        可独立交付的 Story 记录
+  story-roadmap.md                依赖、批次和交付顺序
+  story-change-log.md             规划和 backlog 历史
+  designs/                        Story 或批次的长期技术设计
+  design-references/ui/           已保存的 UI intake 证据与说明
+  run-logs/                       Story pipeline 的编排日志
+```
+
+有些文件只会在项目需要时生成。例如，确认的工作影响公开 API 或事件契约时，才维护 `docs/api-contract.md`。
+
+Pipeline 使用 `docs/run-logs/README.md` 作为日志格式契约。当前 bundle 尚未提供这个模板，因此采用该 harness 的仓库应先补齐它，或者在正式发布时把它作为模板一并提供。
+
+## Agents
+
+| Agent | 职责 |
+| --- | --- |
+| `story-pipeline-agent` | 编排一个 Confirmed Story 或紧密相关的批次。它必须实际委派开发、测试和评审，并在设计门禁需要时委派设计；已有当前且 Approved 的设计可以满足该门禁。所需环境和凭据可用时，其工作流要求它维护 run log、创建分支，并在成功后提交、推送和创建 PR。 |
+| `design-agent` | 在 `docs/designs/` 下产出或更新长期技术设计；默认不实现业务代码。 |
+| `dev-agent` | 依据保存的设计实现 Confirmed Story，并把精确的验证目标交给测试。 |
+| `test-agent` | 增加或更新自动化回归覆盖，运行相关检查，报告指标并分类失败。 |
+| `review-agent` | 对照 Story、设计、基线和测试审查分支或 PR；默认只报告问题，不改代码。 |
+
+## Skills
+
+| Skill | 做什么 |
+| --- | --- |
+| `discovery-to-prd` | 把发现阶段的对话和证据转化为初始产品与架构基线。 |
+| `prd-to-stories` | 把已批准基线转化为 Features、Stories、路线图、依赖和 Story Test Matrix；也支持增量规划。 |
+| `change-triage` | 针对异常行为或变更请求做只读、证据驱动的分类，然后等待确认。 |
+| `update-prd` | 已确认需求变化后增量更新已批准基线，不修改 Stories 或应用代码。 |
+| `ui-reference-intake` | 分析完整的外部 UI 参考，生成规划输入，不复制原型代码。 |
+| `partial-ui-reference-intake` | 用同样的 UI 参考纪律处理单个组件、状态或交互。 |
+| `story-pipeline` | 定义一个 Confirmed Story 或紧密相关批次从分支到 PR 的编排流程。 |
+| `story-design` | 定义一个 Story 如何转化为可批准的技术设计。 |
+| `story-development` | 定义如何根据 Confirmed Story 和保存的设计实施开发。 |
+| `test-and-regression` | 定义 Story 级测试创建、执行、报告和失败分类。 |
+| `review` | 定义如何对照需求、设计、架构、决策和测试进行正式审查。 |
+
+## 批准与安全门禁
+
+- 未经批准的基线或存在重大未解决 OQ 时，不生成可实施的 Stories。
+- 除非用户明确授权从 `Proposed` 设计开始，否则 Story 的设计必须是 `Approved` 才能编码。
+- `change-triage` 和 UI intake 从收集证据开始，而不是从实现开始。
+- Pipeline 最多进行三轮开发/测试，再报告失败或阻塞原因。
+- 不要为了让测试通过而削弱有效的测试。
+- Pipeline 不会自动 merge。人仍然负责审阅和合并 PR。
+- 所需 agent 委派、设计批准、依赖或安全测试环境不可用时，pipeline 会输出 failure report，而不是模拟角色或绕过门禁。
+
+## 接入已有仓库
+
+先保留仓库已有的 `AGENTS.md`、文档、CI、分支策略和测试约定。Discovery 的作用是建立或补齐缺失的基线，而不是抹掉已有工程历史。对于新的变更请求，在决定它是修复、新 Story 还是基线变化前，优先运行 `change-triage`。
+
+建议逐步接入：先建立基线，再规划下一个可独立交付的 Story，经过设计门禁并验证第一次交付后，再扩展到整个 backlog。

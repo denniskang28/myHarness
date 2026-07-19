@@ -9,6 +9,7 @@ from typing import Any
 
 
 AGENT_STEMS = (
+    "auto-code-agent",
     "design-agent",
     "dev-agent",
     "review-agent",

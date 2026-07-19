@@ -12,7 +12,10 @@
     "longDescription": "myHarness turns discovery into reviewable delivery with durable baselines, stories, approved designs, tests, and independent review. Install project agents for Codex and Cursor via bootstrap.",
     "developerName": "myHarness contributors",
     "category": "Productivity",
-    "capabilities": ["Read", "Write"],
+    "capabilities": [
+      "Read",
+      "Write"
+    ],
     "defaultPrompt": [
       "Bootstrap myHarness in this repository.",
       "Use myHarness to create an engineering baseline from this discovery.",

@@ -52,7 +52,12 @@ performing that role yourself.
 9. Repeat the dev/test loop at most 3 times.
 10. Obtain the review-agent conclusion after tests pass. Return review findings for repair
     and repeat verification if needed.
-11. If tests and review pass, update `docs/current-state.md` when present.
+11. If tests and review pass, reconcile the completed story or batch state before committing:
+   - update the dedicated story metadata to `Implemented` and append completion evidence without changing its approved meaning;
+   - update `docs/story-roadmap.md` when present, including every listed status, completed history, backlog count, and suggested-next-story entry affected by the completion;
+   - update `docs/current-state.md` when present;
+   - update the pipeline run log and index; and
+   - search the story ID across those files and resolve contradictory current active/completed status claims, while preserving dated historical run-log events.
 12. Commit, push, and create a PR into `main`.
 13. Do not auto-merge.
 
@@ -124,11 +129,14 @@ Stop when:
 
 After tests and review pass:
 
-1. Update `docs/current-state.md` when present.
-2. Commit the branch.
-3. Push the branch.
-4. Create a PR into `main`.
-5. Do not auto-merge.
+1. Update the completed story metadata to `Implemented` and append completion evidence.
+2. Reconcile `docs/story-roadmap.md` when present: all S- or batch-status entries, completed history, counts, and the suggested next story must agree.
+3. Update `docs/current-state.md` when present.
+4. Update the run log and index, then search the story ID across the story, roadmap, current-state, and run-log files for contradictory current active/completed status claims; preserve dated historical run-log events.
+5. Commit the branch only after the reconciliation check passes.
+6. Push the branch.
+7. Create a PR into `main`.
+8. Do not auto-merge.
 
 ## Failure Conditions
 

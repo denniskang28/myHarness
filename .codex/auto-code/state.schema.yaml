@@ -1,0 +1,46 @@
+version: 1
+owner: auto-code-agent
+authoritative_sources:
+  - git_main_history
+  - pull_request_and_ci_state
+  - docs/story-roadmap.md
+  - docs/stories
+  - docs/designs
+  - docs/run-logs
+runtime_file: auto-code/runtime-state.yaml
+states:
+  terminal:
+    - completed_on_main
+    - paused
+    - blocked
+    - failed
+    - reconciliation_required
+  active:
+    - reconciling
+    - queued
+    - pipeline_running
+    - pipeline_passed_docs_reconciled
+    - awaiting_pr_ci
+    - awaiting_merge
+    - needs_rebase_and_reverify
+    - merged_verified
+record_required_fields:
+  - story_id
+  - state
+  - observed_main_sha
+  - observed_at
+  - reason
+record_optional_evidence:
+  - branch
+  - branch_sha
+  - pull_request
+  - ci
+  - pipeline_run_log
+  - merge_sha
+  - reconciliation_report
+constraints:
+  - only_completed_on_main_satisfies_dependencies
+  - only_one_nonterminal_story_is_allowed
+  - runtime_state_is_reconstructable_and_non_authoritative
+  - merge_requires_explicit_per_run_enablement
+  - no_cross_machine_coordination_without_a_separate_approved_mechanism

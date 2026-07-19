@@ -28,6 +28,9 @@ Use this skill to review a branch or PR against story requirements and the saved
 - Idempotency.
 - Test coverage and regression tests.
 - Documentation updates.
+- When completion-state documentation is already present, check that the story metadata,
+  roadmap, current state, and run-log/index agree. Do not require `Implemented` during the
+  pre-commit code-review stage; the pipeline coordinator performs that final transition.
 - Unrelated changes.
 
 ## Output Format

@@ -16,6 +16,8 @@ Default to `project` mode with `--runtime both`. It installs:
 - Codex: `.codex/agents/` (TOML) and `.codex/skills/`
 - Cursor: `.cursor/agents/` (Markdown) and `.cursor/skills/`
 - Shared: missing files under `docs/run-logs/`
+- Runtime-local: auto-code ledger templates under `.codex/auto-code/` and/or
+  `.cursor/auto-code/`, plus matching ignored runtime-state paths in `.gitignore`
 
 Do not overwrite existing agent files, skills, `AGENTS.md`, product documents,
 Stories, designs, or run logs unless the user explicitly asks for a force upgrade.

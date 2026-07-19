@@ -122,6 +122,7 @@ Project mode 只安装缺失的文件：
 .codex/skills/
 .cursor/agents/*.md
 .cursor/skills/
+.codex/auto-code/ 或 .cursor/auto-code/
 
 docs/run-logs/
   README.md
@@ -254,6 +255,16 @@ Use design-agent to design S-001.
 ```
 
 设计批准后，再以相同的 Story ID 调用 `story-pipeline-agent`。当所需角色 agent、测试环境、Git remote 和凭据可用时，pipeline 工作流会要求协调者创建或确认功能分支，委派开发、测试和评审，记录运行过程，并在验证通过后创建 Pull Request。Pipeline 绝不会自动合并。
+
+### 5. 可选地编排下一个符合条件的 Story
+
+`auto-code-agent` 是一个可选的外层协调器，适合希望 harness 每次只选择并交付一个符合条件 Story 的团队。它仍调用标准 pipeline，并保留设计、开发、测试、评审和 PR 门禁。
+
+```text
+Use auto-code-agent to select and deliver the next eligible Story.
+```
+
+默认止于已验证的 PR handoff。工作区状态、Git/PR/CI 证据或 Story 文档无法对账时，它会停止。只有用户为当次运行明确启用受控合并，且所有门禁均通过后，才允许 merge。
 
 ## 场景一：从零到一开发产品
 
@@ -394,6 +405,7 @@ Pipeline 使用 `docs/run-logs/README.md` 作为日志格式契约。该模板�
 
 | Agent | 职责 |
 | --- | --- |
+| `auto-code-agent` | 可选的外层协调器：对账证据、最多选择一个符合条件的 Story，并调用标准 pipeline。它不直接实现或评审；默认止于已验证的 PR handoff。 |
 | `story-pipeline-agent` | 编排一个 Confirmed Story 或紧密相关的批次。它必须实际委派开发、测试和评审，并在设计门禁需要时委派设计；已有当前且 Approved 的设计可以满足该门禁。所需环境和凭据可用时，其工作流要求它维护 run log、创建分支，并在成功后提交、推送和创建 PR。 |
 | `design-agent` | 在 `docs/designs/` 下产出或更新长期技术设计；默认不实现业务代码。 |
 | `dev-agent` | 依据保存的设计实现 Confirmed Story，并把精确的验证目标交给测试。 |
@@ -410,6 +422,7 @@ Pipeline 使用 `docs/run-logs/README.md` 作为日志格式契约。该模板�
 | `update-prd` | 已确认需求变化后增量更新已批准基线，不修改 Stories 或应用代码。 |
 | `ui-reference-intake` | 分析完整的外部 UI 参考，生成规划输入，不复制原型代码。 |
 | `partial-ui-reference-intake` | 用同样的 UI 参考纪律处理单个组件、状态或交互。 |
+| `auto-code-orchestration` | 定义 `auto-code-agent` 的证据对账、单 Story 资格判定、pipeline 调用和可选受控合并门禁。 |
 | `story-pipeline` | 定义一个 Confirmed Story 或紧密相关批次从分支到 PR 的编排流程。 |
 | `story-design` | 定义一个 Story 如何转化为可批准的技术设计。 |
 | `story-development` | 定义如何根据 Confirmed Story 和保存的设计实施开发。 |
@@ -424,6 +437,7 @@ Pipeline 使用 `docs/run-logs/README.md` 作为日志格式契约。该模板�
 - Pipeline 最多进行三轮开发/测试，再报告失败或阻塞原因。
 - 不要为了让测试通过而削弱有效的测试。
 - Pipeline 不会自动 merge。人仍然负责审阅和合并 PR。
+- `auto-code-agent` 不会绕过 pipeline、受保护分支、required checks 或评审。只有在当次运行获得明确授权并完成证据对账后，它才可以 merge。
 - 所需 agent 委派、设计批准、依赖或安全测试环境不可用时，pipeline 会输出 failure report，而不是模拟角色或绕过门禁。
 
 ## 接入已有仓库

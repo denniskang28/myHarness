@@ -22,6 +22,20 @@ PROJECT_TEMPLATE_PATHS = (
     ("docs/run-logs/index.md", "docs/run-logs/index.md"),
 )
 
+AUTO_CODE_TEMPLATE_PATHS = (
+    "auto-code/README.md",
+    "auto-code/state.schema.yaml",
+)
+
+AUTO_CODE_IGNORE_ENTRIES = (
+    ".codex/auto-code/runtime-state.yaml",
+    ".codex/auto-code/locks/",
+    ".codex/auto-code/reconciliation/",
+    ".cursor/auto-code/runtime-state.yaml",
+    ".cursor/auto-code/locks/",
+    ".cursor/auto-code/reconciliation/",
+)
+
 RUNTIME_CHOICES = ("codex", "cursor", "both")
 
 
@@ -154,6 +168,28 @@ def install_tree(source_dir: Path, destination_dir: Path, force: bool, dry_run: 
     return results
 
 
+def ensure_gitignore_entries(
+    project_root: Path,
+    runtimes: tuple[str, ...],
+    dry_run: bool,
+) -> str:
+    path = project_root / ".gitignore"
+    existing = path.read_text(encoding="utf-8") if path.is_file() else ""
+    lines = set(existing.splitlines())
+    missing = [
+        entry
+        for entry in AUTO_CODE_IGNORE_ENTRIES
+        if entry.split("/", 1)[0].lstrip(".") in runtimes and entry not in lines
+    ]
+    if not missing:
+        return f"kept {path} (auto-code runtime entries already present)"
+    if dry_run:
+        return f"would add auto-code runtime entries to {path}"
+    suffix = "" if not existing or existing.endswith("\n") else "\n"
+    path.write_text(existing + suffix + "\n".join(missing) + "\n", encoding="utf-8")
+    return f"added auto-code runtime entries to {path}"
+
+
 def runtime_roots(
     *,
     mode: str,
@@ -227,6 +263,23 @@ def main() -> None:
                     args.dry_run,
                 )
             )
+        for runtime in selected_runtimes(args.runtime):
+            for template_relative in AUTO_CODE_TEMPLATE_PATHS:
+                results.append(
+                    install_file(
+                        assets_root / "templates" / template_relative,
+                        project_root / f".{runtime}" / template_relative,
+                        args.force,
+                        args.dry_run,
+                    )
+                )
+        results.append(
+            ensure_gitignore_entries(
+                project_root,
+                selected_runtimes(args.runtime),
+                args.dry_run,
+            )
+        )
 
     print(
         f"myHarness {plugin_version(root)} {args.mode} "

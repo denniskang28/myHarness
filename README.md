@@ -141,6 +141,7 @@ Project mode installs missing files only:
 .codex/skills/
 .cursor/agents/*.md
 .cursor/skills/
+.codex/auto-code/ or .cursor/auto-code/
 
 docs/run-logs/
   README.md
@@ -301,6 +302,21 @@ are available, the pipeline workflow instructs the coordinator to create or
 confirm a feature branch, delegate development, testing, and review, record the
 run, and create a pull request after verification passes. The pipeline never
 auto-merges.
+
+### 5. Optionally coordinate the next eligible Story
+
+`auto-code-agent` is an outer coordinator for teams that want the harness to
+select and deliver one eligible Story at a time. It still invokes the ordinary
+pipeline and preserves its design, development, test, review, and PR gates.
+
+```text
+Use auto-code-agent to select and deliver the next eligible Story.
+```
+
+It defaults to a verified PR handoff. It stops when the workspace, Git/PR/CI
+evidence, or Story documentation cannot be reconciled. A controlled merge is
+allowed only when the user explicitly enables it for that run and every gate
+passes.
 
 ## Use Case: Greenfield Product Development
 
@@ -477,6 +493,7 @@ into the target repository.
 
 | Agent | Responsibility |
 | --- | --- |
+| `auto-code-agent` | Optional outer coordinator that reconciles evidence, selects at most one eligible Story, and invokes the normal pipeline. It does not implement or review directly; by default it stops at verified PR handoff. |
 | `story-pipeline-agent` | Coordinates a confirmed Story or small batch. It must actually delegate development, testing, and review, and delegates design when the design gate needs it; a current approved design may satisfy that gate. When the required environment and credentials are available, its workflow directs it to maintain run logs, create a branch, and after success commit, push, and open a PR. |
 | `design-agent` | Produces or updates a durable technical design under `docs/designs/`; it does not implement business code. |
 | `dev-agent` | Implements a confirmed Story according to its saved design and hands exact verification targets to testing. |
@@ -493,6 +510,7 @@ into the target repository.
 | `update-prd` | Incrementally updates an approved baseline after confirmed requirements change, without editing Stories or application code. |
 | `ui-reference-intake` | Analyzes a complete external UI reference and creates planning inputs without copying prototype code. |
 | `partial-ui-reference-intake` | Applies the same UI-reference discipline to one component, state, or interaction. |
+| `auto-code-orchestration` | Defines evidence reconciliation, one-Story eligibility, pipeline invocation, and optional controlled-merge gates for `auto-code-agent`. |
 | `story-pipeline` | Defines the coordinated branch-to-PR procedure for a confirmed Story or tightly related batch. |
 | `story-design` | Defines how a Story becomes an approved technical design. |
 | `story-development` | Defines implementation work from a confirmed Story and saved design. |
@@ -507,6 +525,7 @@ into the target repository.
 - The pipeline performs at most three development/test rounds before reporting a failure or blocker.
 - Do not weaken valid tests merely to make a suite pass.
 - The pipeline does not auto-merge. A human remains responsible for reviewing and merging the pull request.
+- `auto-code-agent` never bypasses the pipeline, protected branches, required checks, or reviews. It may merge only after explicit per-run authorization and successful evidence reconciliation.
 - If required delegation, design approval, a dependency, or a safe test environment is unavailable, the pipeline stops with a failure report rather than simulating a role or guessing past a gate.
 
 ## Adopting an Existing Repository

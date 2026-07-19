@@ -5,3 +5,9 @@ __pycache__/
 *.egg-info/
 .venv/
 venv/
+.codex/auto-code/runtime-state.yaml
+.codex/auto-code/locks/
+.codex/auto-code/reconciliation/
+.cursor/auto-code/runtime-state.yaml
+.cursor/auto-code/locks/
+.cursor/auto-code/reconciliation/

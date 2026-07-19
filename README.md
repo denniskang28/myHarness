@@ -54,9 +54,14 @@ After this repository is published to GitHub, install a pinned release through
 its Marketplace:
 
 ```text
-codex plugin marketplace add denniskang28/myHarness --ref v0.1.0
+codex plugin marketplace add denniskang28/myHarness --ref v0.2.0
 codex plugin add my-harness@my-harness
 ```
+
+Use `v0.2.0` for new team installations; it supports both Codex and Cursor.
+`v0.1.0` remains available to reproduce the original Codex-only release.
+`main` is the development branch and is not the recommended team installation
+source.
 
 Desktop users can also select the Marketplace in the Plugins Directory and
 install `myHarness` there. Then bootstrap project agents (see below) and open a

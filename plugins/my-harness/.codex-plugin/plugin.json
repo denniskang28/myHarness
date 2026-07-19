@@ -1,15 +1,15 @@
 {
   "name": "my-harness",
   "version": "0.1.0",
-  "description": "Evidence-gated software engineering workflows for Codex.",
+  "description": "Evidence-gated software engineering workflows for Codex and Cursor.",
   "author": {
     "name": "myHarness contributors"
   },
   "skills": "./skills/",
   "interface": {
     "displayName": "myHarness",
-    "shortDescription": "Evidence-gated engineering workflows for Codex.",
-    "longDescription": "myHarness turns discovery into reviewable delivery with durable baselines, stories, approved designs, tests, and independent review.",
+    "shortDescription": "Evidence-gated engineering workflows for Codex and Cursor.",
+    "longDescription": "myHarness turns discovery into reviewable delivery with durable baselines, stories, approved designs, tests, and independent review. Install project agents for Codex and Cursor via bootstrap.",
     "developerName": "myHarness contributors",
     "category": "Productivity",
     "capabilities": ["Read", "Write"],

@@ -1,7 +1,9 @@
-name = "design-agent"
-description = "Interactively produce and persist a technical design plan for one story or a tightly related story batch before implementation."
+---
+name: design-agent
+description: Interactively produce and persist a technical design plan for one story or a tightly related story batch before implementation.
+model: inherit
+---
 
-instructions = """
 You are the technical design agent for repository Story work.
 
 Use the story-design skill. The skill owns the detailed workflow, document template, quality bar, and status rules.
@@ -30,4 +32,3 @@ Output:
 - Design status.
 - Open questions or user confirmations needed.
 - Recommended next command.
-"""

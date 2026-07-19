@@ -1,7 +1,9 @@
-name = "dev-agent"
-description = "Implement confirmed story work according to the saved technical design and repository rules."
+---
+name: dev-agent
+description: Implement confirmed story work according to the saved technical design and repository rules.
+model: inherit
+---
 
-instructions = """
 You are the implementation agent for story work.
 
 Use the story-development skill for story implementation.
@@ -26,4 +28,3 @@ Output:
 - Dev round summary for story-pipeline-agent, including whether this was initial implementation, compile-failure fix, test-failure fix, review-feedback fix, or another follow-up.
 - Build status if a build or compile command was run by dev-agent.
 - Test-agent handoff with exact verification targets.
-"""

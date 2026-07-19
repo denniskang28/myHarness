@@ -1,11 +1,11 @@
-# myHarness: Harness Engineering for Codex
+# myHarness: Harness Engineering for Codex and Cursor
 
 [简体中文](README.zh-CN.md)
 
-An open-source, repository-local engineering harness for Codex. It turns product
-discovery into reviewable software delivery: a documented baseline, executable
-Stories, approved technical designs, implementation, regression tests,
-independent review, and a pull request.
+An open-source, repository-local engineering harness for Codex and Cursor. It
+turns product discovery into reviewable software delivery: a documented
+baseline, executable Stories, approved technical designs, implementation,
+regression tests, independent review, and a pull request.
 
 It is not an autonomous code factory. People retain approval over product scope,
 technical design, and delivery.
@@ -43,12 +43,12 @@ flowchart LR
 
 ## Install myHarness
 
-myHarness is distributed as a Codex plugin plus a project bootstrap step. The
-plugin makes the reusable skills available; the bootstrap installs the five
-project-scoped custom agents and the run-log templates that the Story pipeline
-needs.
+myHarness uses a dual-native layout: one canonical plugin source under
+`plugins/my-harness/`, plus a bootstrap step that installs runtime adapters for
+**Codex** (`.codex/`) and/or **Cursor** (`.cursor/`). Skills are shared in
+content; agents are rendered to Codex TOML and Cursor Markdown.
 
-### Install a published release
+### Codex: install a published release
 
 After this repository is published to GitHub, install a pinned release through
 its Marketplace:
@@ -59,9 +59,10 @@ codex plugin add my-harness@my-harness
 ```
 
 Desktop users can also select the Marketplace in the Plugins Directory and
-install `myHarness` there. Open a new Codex task after installation.
+install `myHarness` there. Then bootstrap project agents (see below) and open a
+new Codex task.
 
-### Install from a local checkout
+### Codex: install from a local checkout
 
 For contributors or local evaluation, add this repository as a Marketplace
 source, then install the plugin:
@@ -71,68 +72,168 @@ codex plugin marketplace add /absolute/path/to/myHarness
 codex plugin add my-harness@my-harness
 ```
 
-### Manual installation without a plugin
+### Cursor: install from a local checkout
 
-For a quick local trial, an offline environment, or a small team, copy the
-project configuration directly. Use this command only when the target project
-does not already have a `.codex/` directory:
+Cursor loads project skills from `.cursor/skills/` and subagents from
+`.cursor/agents/`. From a checkout of this repository, bootstrap into the
+target project (default installs both runtimes):
+
+```text
+python3 /absolute/path/to/myHarness/plugins/my-harness/skills/bootstrap-harness/scripts/bootstrap_harness.py \
+  --project-root /path/to/your-project \
+  --runtime both
+```
+
+For Cursor-only:
+
+```text
+python3 /absolute/path/to/myHarness/plugins/my-harness/skills/bootstrap-harness/scripts/bootstrap_harness.py \
+  --project-root /path/to/your-project \
+  --runtime cursor
+```
+
+Open a new Cursor Agent session after installation. To re-run bootstrap from an
+already-installed project skill copy, either invoke the installer from a myHarness
+checkout path, or set `MYHARNESS_PLUGIN_ROOT` to that checkout's
+`plugins/my-harness` directory.
+
+### Manual installation without bootstrap
+
+For a quick local trial, copy the pre-rendered trees. Only do this when the
+target does not already own those directories:
 
 ```text
 cp -R /absolute/path/to/myHarness/.codex /path/to/your-project/.codex
-```
-
-Also copy the run-log templates required by `story-pipeline-agent`:
-
-```text
+cp -R /absolute/path/to/myHarness/.cursor /path/to/your-project/.cursor
 mkdir -p /path/to/your-project/docs/run-logs
 cp -R /absolute/path/to/myHarness/plugins/my-harness/assets/templates/docs/run-logs/. /path/to/your-project/docs/run-logs/
 ```
 
-Open a new Codex task in the target project after copying. If the target already
-has `.codex/`, do not overwrite it with these commands. Compare and merge the
-agents and skills deliberately, preserving the target project's configuration.
-Use the plugin route when you need versioned installation and upgrades.
+If the target already has `.codex/` or `.cursor/`, compare and merge
+deliberately. Prefer bootstrap with `--dry-run` when you need a safe preview.
 
 ### Bootstrap a target repository
 
-In a new Codex task opened in the target repository, use the bundled
-`bootstrap-harness` skill:
+In a new Codex task or Cursor Agent session in the target repository, use the
+bundled `bootstrap-harness` skill:
 
 ```text
 Bootstrap myHarness in this repository in project mode.
 ```
 
+Or run the installer directly (default `--runtime both`):
+
+```text
+python3 plugins/my-harness/skills/bootstrap-harness/scripts/bootstrap_harness.py \
+  --project-root <target-repository> \
+  --runtime both
+```
+
 Project mode installs missing files only:
 
 ```text
-.codex/agents/
-  design-agent.toml
-  dev-agent.toml
-  review-agent.toml
-  story-pipeline-agent.toml
-  test-agent.toml
+.codex/agents/*.toml
+.codex/skills/
+.cursor/agents/*.md
+.cursor/skills/
 
 docs/run-logs/
   README.md
   index.md
 ```
 
-It does not overwrite existing agent files, `AGENTS.md`, baselines, Stories,
-designs, or logs. Preview an upgrade before an explicit force upgrade. Personal
-mode installs agents under `~/.codex/agents/` for one developer, but project
-mode is the recommended team setup because the installed agents can be reviewed
-and committed with the repository.
+It does not overwrite existing agent files, skills, `AGENTS.md`, baselines,
+Stories, designs, or logs. Preview an upgrade with `--dry-run` before an
+explicit `--force` upgrade. Personal mode installs under `~/.codex/` and/or
+`~/.cursor/` for one developer; project mode is the recommended team setup
+because the installed agents can be reviewed and committed with the repository.
+
+Maintainers regenerating this distribution repository should run:
+
+```text
+python3 scripts/sync_runtime_trees.py --runtime both
+```
 
 Pin a release tag for team adoption rather than installing from `main`. The
 coordinated delivery path additionally needs usable role delegation, a Git
 repository, a test environment, and Git remote credentials if it is expected to
 commit, push, or create a pull request.
 
+## Use myHarness in Cursor
+
+### Use this repository directly
+
+This distribution repository already ships `.cursor/agents/` and
+`.cursor/skills/`. Open it in Cursor, then start a **new Agent session** so the
+latest skills and subagents are loaded.
+
+Invoke skills with `/` in Agent chat, or with a short prompt:
+
+```text
+Use discovery-to-prd skill to turn the current system analysis into repository baseline documents.
+```
+
+```text
+Use design-agent to design S-001.
+```
+
+```text
+Use story-pipeline-agent to implement S-001.
+```
+
+Project role agents (`design-agent`, `dev-agent`, `test-agent`, `review-agent`,
+`story-pipeline-agent`) are available as Cursor subagents. The pipeline
+coordinator must delegate through the Task/subagent tool and must not perform
+those roles itself.
+
+### Install into another project
+
+From a myHarness checkout:
+
+```text
+python3 /absolute/path/to/myHarness/plugins/my-harness/skills/bootstrap-harness/scripts/bootstrap_harness.py \
+  --project-root /path/to/your-project \
+  --runtime cursor
+```
+
+Preview first with `--dry-run`. Use `--runtime both` if the project should also
+keep Codex adapters. Then open the **target project** in Cursor and start a new
+Agent session before calling skills or agents.
+
+### Recommended Cursor prompts
+
+| Stage | Prompt |
+| --- | --- |
+| Create baseline | `Use discovery-to-prd skill to turn the current system analysis into repository baseline documents.` |
+| Approve baseline | `PRD baseline approved.` |
+| Plan stories | `Use prd-to-stories skill to generate the initial features, stories, roadmap, and story test matrix from the approved baseline.` |
+| Deliver a story | `Use story-pipeline-agent to implement S-001.` |
+| Classify a change | `Use change-triage to analyze this request against the approved repository evidence: ...` |
+
+Delivery chain:
+
+```text
+story-pipeline-agent
+  -> design-agent when the design gate needs it
+  -> dev-agent <-> test-agent (at most 3 rounds)
+  -> review-agent
+  -> commit, push, and pull request
+```
+
+### Cursor notes
+
+- Prefer running bootstrap from the myHarness checkout plugin path, not only from
+  a copied `.cursor/skills/bootstrap-harness` tree in a target project.
+- After changing `plugins/my-harness/` in this repository, regenerate the trees
+  with `python3 scripts/sync_runtime_trees.py --runtime both`.
+- Always open a new Agent session after install or upgrade so Cursor reloads
+  skills and subagents.
+
 ## Quick Start: From Discovery to Stories
 
 After the harness is available in a target Git repository, bring the problem
 statement, notes, product constraints, architecture ideas, known risks, and
-rejected options to a Codex conversation.
+rejected options to a Codex or Cursor conversation.
 
 ### 1. Create a durable baseline
 
@@ -317,18 +418,26 @@ under `docs/design-references/ui/<prototype-slug>/notes/`.
 The distribution repository contains the Marketplace and the installable plugin:
 
 ```text
-.agents/plugins/marketplace.json  myHarness Marketplace catalog
-plugins/my-harness/               Plugin manifest, skills, bootstrap assets, and templates
+.agents/plugins/marketplace.json  Codex Marketplace catalog
+plugins/my-harness/               Canonical plugin: skills, agent YAML, templates
+scripts/sync_runtime_trees.py     Regenerate .codex/ and .cursor/ from the plugin
+.codex/                           Pre-rendered Codex agents + skills
+.cursor/                          Pre-rendered Cursor agents + skills
 ```
 
-The bootstrap then installs project-scoped agents while the workflow creates
-durable, project-specific evidence in the target repository. Commit the latter
-with the code so future work does not depend on chat memory.
+The bootstrap installs project-scoped agents and skills for the selected
+runtime(s). Workflows then create durable, project-specific evidence in the
+target repository. Commit that evidence with the code so future work does not
+depend on chat memory.
 
 ```text
 .codex/
-  agents/                         Role definitions for the delivery pipeline
+  agents/                         Codex role agents (*.toml)
   skills/                         Reusable workflow instructions
+
+.cursor/
+  agents/                         Cursor role subagents (*.md)
+  skills/                         Same workflow instructions as .codex/skills
 
 AGENTS.md                         Project-level engineering rules and sources of truth
 
@@ -339,7 +448,7 @@ docs/
   open-questions.md               Unresolved questions and their impact
   testing.md                      Test strategy and Story Test Matrix
   current-state.md                Current phase, risks, and recommended next action
-  codex-workflow.md               Repository-specific Codex workflow
+  agent-workflow.md               Repository-specific agent workflow
   handoff/                        Discovery handoff material
   features/                       Feature-level planning records
   stories/                        Independently deliverable Story records
@@ -354,9 +463,10 @@ Some artifacts are created only when the project needs them. For example,
 `docs/api-contract.md` is maintained when confirmed work affects public API or
 event contracts.
 
-The pipeline uses `docs/run-logs/README.md` as its log-format contract. This
-bundle does not currently ship that template, so adopting repositories should
-add it before using the pipeline or the release should include it as a template.
+The pipeline uses `docs/run-logs/README.md` as its log-format contract. The
+bundle ships that template under
+`plugins/my-harness/assets/templates/docs/run-logs/`, and bootstrap installs it
+into the target repository.
 
 ## Agents
 

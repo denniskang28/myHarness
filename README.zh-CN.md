@@ -256,9 +256,16 @@ Use design-agent to design S-001.
 
 设计批准后，再以相同的 Story ID 调用 `story-pipeline-agent`。当所需角色 agent、测试环境、Git remote 和凭据可用时，pipeline 工作流会要求协调者创建或确认功能分支，委派开发、测试和评审，记录运行过程，并在验证通过后创建 Pull Request。Pipeline 绝不会自动合并。
 
-### 5. 可选地编排下一个符合条件的 Story
+### 5. 实验性功能：编排下一个符合条件的 Story
 
-`auto-code-agent` 是一个可选的外层协调器，适合希望 harness 每次只选择并交付一个符合条件 Story 的团队。它仍调用标准 pipeline，并保留设计、开发、测试、评审和 PR 门禁。
+`auto-code-agent` 是一个实验性的外层协调器，适合希望 harness 每次只选择并交付一个符合条件 Story 的团队。它仍调用标准 pipeline，并保留设计、开发、测试、评审和 PR 门禁。
+
+该能力会先在 `v0.3.0-alpha.1` 预发布版本中提供。除非明确要评估 auto-code，否则不要用 alpha 版本替换稳定的 `v0.2.0` 团队安装：
+
+```text
+codex plugin marketplace add denniskang28/myHarness --ref v0.3.0-alpha.1
+codex plugin add my-harness@my-harness
+```
 
 ```text
 Use auto-code-agent to select and deliver the next eligible Story.

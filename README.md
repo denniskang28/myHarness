@@ -303,11 +303,21 @@ confirm a feature branch, delegate development, testing, and review, record the
 run, and create a pull request after verification passes. The pipeline never
 auto-merges.
 
-### 5. Optionally coordinate the next eligible Story
+### 5. Experimental: coordinate the next eligible Story
 
-`auto-code-agent` is an outer coordinator for teams that want the harness to
-select and deliver one eligible Story at a time. It still invokes the ordinary
-pipeline and preserves its design, development, test, review, and PR gates.
+`auto-code-agent` is an experimental outer coordinator for teams that want the
+harness to select and deliver one eligible Story at a time. It still invokes the
+ordinary pipeline and preserves its design, development, test, review, and PR
+gates.
+
+This capability will first be available in the `v0.3.0-alpha.1` pre-release.
+Do not replace the stable `v0.2.0` team installation with an alpha release
+unless you are intentionally evaluating auto-code:
+
+```text
+codex plugin marketplace add denniskang28/myHarness --ref v0.3.0-alpha.1
+codex plugin add my-harness@my-harness
+```
 
 ```text
 Use auto-code-agent to select and deliver the next eligible Story.

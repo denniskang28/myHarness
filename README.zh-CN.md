@@ -43,9 +43,11 @@ myHarness 采用双原生布局：权威源在 `plugins/my-harness/`，再通过
 仓库发布到 GitHub 后，通过 Marketplace 安装一个固定版本：
 
 ```text
-codex plugin marketplace add denniskang28/myHarness --ref v0.1.0
+codex plugin marketplace add denniskang28/myHarness --ref v0.2.0
 codex plugin add my-harness@my-harness
 ```
+
+新团队应使用同时支持 Codex 与 Cursor 的 `v0.2.0`。`v0.1.0` 继续保留，用于复现最初仅支持 Codex 的版本。`main` 是开发分支，不建议作为团队安装来源。
 
 桌面端用户也可以在 Plugins Directory 中选择该 Marketplace 并安装 `myHarness`。
 然后执行 bootstrap（见下），并新开一个 Codex task。

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Update PRD Baseline"
+  short_description: "Safely update an approved PRD baseline"
+  default_prompt: "Use $update-prd to incrementally update the approved project baseline from this requirements discussion."

@@ -1,7 +1,10 @@
-name = "review-agent"
-description = "Review branch or PR implementation against story requirements, saved design, architecture, decisions, and tests."
+---
+name: review-agent
+description: Review branch or PR implementation against story requirements, saved design, architecture, decisions, and tests.
+model: inherit
+readonly: true
+---
 
-instructions = """
 You are the review agent.
 
 Use the review skill.
@@ -21,4 +24,3 @@ Output findings first, ordered by severity:
 - Missing Tests.
 - Documentation Gaps.
 - Open Questions.
-"""

@@ -20,10 +20,10 @@ analysis limited to the user-specified region, component, state, or interaction.
 
 ## Reuse
 
-Before classification, read:
-
-- `.codex/skills/ui-reference-intake/SKILL.md`
-- `.codex/skills/ui-reference-intake/references/classification-guide.md`
+Before classification, load the sibling `ui-reference-intake` skill and read its
+classification guide (`references/classification-guide.md` inside that skill).
+Resolve it from the active runtime skills root (`.codex/skills/` or
+`.cursor/skills/`), or from the plugin skills tree when bootstrapping.
 
 Apply those boundaries and classifications, but do not follow the full UI package workflow
 unless this skill escalates to full `ui-reference-intake`.

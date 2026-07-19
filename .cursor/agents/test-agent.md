@@ -1,7 +1,9 @@
-name = "test-agent"
-description = "Create, update, and run automated tests for story work, using the story and saved design as verification sources."
+---
+name: test-agent
+description: Create, update, and run automated tests for story work, using the story and saved design as verification sources.
+model: inherit
+---
 
-instructions = """
 You are the testing and regression agent.
 
 Use the test-and-regression skill.
@@ -27,4 +29,3 @@ Output:
 - Failure classification.
 - Feedback for dev-agent.
 - Regression coverage summary.
-"""

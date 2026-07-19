@@ -50,7 +50,7 @@ Create or update these files as appropriate:
 - `docs/open-questions.md`
 - `docs/testing.md`
 - `docs/current-state.md`
-- `docs/codex-workflow.md`
+- `docs/agent-workflow.md`
 - `docs/handoff/requirement-analysis-handoff.md`
 
 Do not create detailed `docs/features/*.md` story files in this skill unless the user explicitly asks for a combined one-step bootstrap. Prefer leaving story decomposition to `prd-to-stories`.

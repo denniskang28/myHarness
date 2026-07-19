@@ -1,8 +1,8 @@
-# myHarness：面向 Codex 的 Harness Engineering 系统
+# myHarness：面向 Codex 与 Cursor 的 Harness Engineering 系统
 
 [English](README.md)
 
-这是一个开源、运行在仓库内的 Codex 工程 harness。它把产品发现逐步转化为可审查的软件交付：可追溯的基线、可执行的 Stories、经批准的技术设计、实现、回归测试、独立评审和 Pull Request。
+这是一个开源、运行在仓库内的工程 harness，同时支持 Codex 与 Cursor。它把产品发现逐步转化为可审查的软件交付：可追溯的基线、可执行的 Stories、经批准的技术设计、实现、回归测试、独立评审和 Pull Request。
 
 它不是自动化代码工厂。产品范围、技术设计和最终交付始终由人负责。
 
@@ -34,9 +34,11 @@ flowchart LR
 
 ## 安装 myHarness
 
-myHarness 通过 Codex Plugin 加项目 bootstrap 的方式分发。Plugin 提供可复用的 skills；bootstrap 则安装 Story pipeline 所需的 5 个项目级 custom agents 和 run-log 模板。
+myHarness 采用双原生布局：权威源在 `plugins/my-harness/`，再通过 bootstrap 为
+**Codex**（`.codex/`）和/或 **Cursor**（`.cursor/`）安装 runtime 适配层。Skills
+内容一致；agents 分别渲染为 Codex TOML 与 Cursor Markdown。
 
-### 安装已发布版本
+### Codex：安装已发布版本
 
 仓库发布到 GitHub 后，通过 Marketplace 安装一个固定版本：
 
@@ -45,9 +47,10 @@ codex plugin marketplace add denniskang28/myHarness --ref v0.1.0
 codex plugin add my-harness@my-harness
 ```
 
-桌面端用户也可以在 Plugins Directory 中选择该 Marketplace 并安装 `myHarness`。安装后请新开一个 Codex task。
+桌面端用户也可以在 Plugins Directory 中选择该 Marketplace 并安装 `myHarness`。
+然后执行 bootstrap（见下），并新开一个 Codex task。
 
-### 从本地 checkout 安装
+### Codex：从本地 checkout 安装
 
 贡献者或本地评估时，将当前仓库作为 Marketplace source，再安装 plugin：
 
@@ -56,53 +59,155 @@ codex plugin marketplace add /absolute/path/to/myHarness
 codex plugin add my-harness@my-harness
 ```
 
-### 不使用 plugin 的手动安装
+### Cursor：从本地 checkout 安装
 
-本地快速试用、离线环境或小团队可以直接复制项目配置。只有目标项目还没有 `.codex/` 目录时，才使用下面的命令：
+Cursor 从 `.cursor/skills/` 加载 skills，从 `.cursor/agents/` 加载 subagents。
+从本仓库 checkout 后，对目标项目执行 bootstrap（默认同时安装两个 runtime）：
+
+```text
+python3 /absolute/path/to/myHarness/plugins/my-harness/skills/bootstrap-harness/scripts/bootstrap_harness.py \
+  --project-root /path/to/your-project \
+  --runtime both
+```
+
+仅安装 Cursor：
+
+```text
+python3 /absolute/path/to/myHarness/plugins/my-harness/skills/bootstrap-harness/scripts/bootstrap_harness.py \
+  --project-root /path/to/your-project \
+  --runtime cursor
+```
+
+安装后请新开 Cursor Agent 会话。若要从目标项目里已复制的 skill 再次执行
+bootstrap，请改用 myHarness checkout 中的安装脚本路径，或将
+`MYHARNESS_PLUGIN_ROOT` 设为该 checkout 的 `plugins/my-harness` 目录。
+
+### 不使用 bootstrap 的手动安装
+
+本地快速试用可直接复制预渲染树。仅当目标项目尚未拥有对应目录时使用：
 
 ```text
 cp -R /absolute/path/to/myHarness/.codex /path/to/your-project/.codex
-```
-
-还需要复制 `story-pipeline-agent` 依赖的 run-log 模板：
-
-```text
+cp -R /absolute/path/to/myHarness/.cursor /path/to/your-project/.cursor
 mkdir -p /path/to/your-project/docs/run-logs
 cp -R /absolute/path/to/myHarness/plugins/my-harness/assets/templates/docs/run-logs/. /path/to/your-project/docs/run-logs/
 ```
 
-复制后，请在目标项目中新开 Codex task。目标项目已经有 `.codex/` 时，不要用这些命令覆盖它；应当有意识地比较和合并 agents、skills，并保留目标项目自身配置。需要版本化安装和升级时，应使用 Plugin 路径。
+目标已有 `.codex/` 或 `.cursor/` 时，请有意识地比较合并。需要安全预览时优先使用
+bootstrap 的 `--dry-run`。
 
 ### 初始化目标仓库
 
-在目标仓库中新开 Codex task，然后调用 bundled 的 `bootstrap-harness` skill：
+在目标仓库中新开 Codex task 或 Cursor Agent 会话，然后调用 bundled 的
+`bootstrap-harness` skill：
 
 ```text
 Bootstrap myHarness in this repository in project mode.
 ```
 
+或直接运行安装器（默认 `--runtime both`）：
+
+```text
+python3 plugins/my-harness/skills/bootstrap-harness/scripts/bootstrap_harness.py \
+  --project-root <target-repository> \
+  --runtime both
+```
+
 Project mode 只安装缺失的文件：
 
 ```text
-.codex/agents/
-  design-agent.toml
-  dev-agent.toml
-  review-agent.toml
-  story-pipeline-agent.toml
-  test-agent.toml
+.codex/agents/*.toml
+.codex/skills/
+.cursor/agents/*.md
+.cursor/skills/
 
 docs/run-logs/
   README.md
   index.md
 ```
 
-它不会覆盖已有 agent 文件、`AGENTS.md`、基线、Stories、设计或日志。显式 force upgrade 前应先预览变更。Personal mode 会把 agents 安装到单个开发者的 `~/.codex/agents/`；但团队应默认采用 project mode，使安装后的 agents 能和仓库一起被审阅和提交。
+它不会覆盖已有 agent 文件、skills、`AGENTS.md`、基线、Stories、设计或日志。显式
+`--force` 前应先用 `--dry-run` 预览。Personal mode 会安装到 `~/.codex/` 和/或
+`~/.cursor/`；团队应默认采用 project mode，使安装后的 agents 能和仓库一起被审阅和提交。
+
+维护本分发仓库时，从 plugin 权威源再生双树：
+
+```text
+python3 scripts/sync_runtime_trees.py --runtime both
+```
 
 团队接入时应固定 release tag，而不是直接安装 `main`。编排式交付还需要可用的角色委派、Git 仓库和测试环境；如果要提交、推送或创建 Pull Request，还需要 Git 远程权限与凭据。
 
+## 在 Cursor 中使用 myHarness
+
+### 直接在本仓库使用
+
+本分发仓库已经包含 `.cursor/agents/` 与 `.cursor/skills/`。用 Cursor 打开后，
+请先**新开一个 Agent 会话**，以便加载最新的 skills 和 subagents。
+
+可在 Agent 聊天中用 `/` 搜索 skill，或直接用简短提示：
+
+```text
+Use discovery-to-prd skill to turn the current system analysis into repository baseline documents.
+```
+
+```text
+Use design-agent to design S-001.
+```
+
+```text
+Use story-pipeline-agent to implement S-001.
+```
+
+项目角色 agents（`design-agent`、`dev-agent`、`test-agent`、`review-agent`、
+`story-pipeline-agent`）会作为 Cursor subagent 可用。Pipeline 协调者必须通过
+Task/subagent 工具真实委派这些角色，不能自己代做。
+
+### 安装到业务项目
+
+从 myHarness checkout 执行：
+
+```text
+python3 /absolute/path/to/myHarness/plugins/my-harness/skills/bootstrap-harness/scripts/bootstrap_harness.py \
+  --project-root /path/to/your-project \
+  --runtime cursor
+```
+
+可先加 `--dry-run` 预览。若业务项目也要保留 Codex 适配层，使用
+`--runtime both`。然后用 Cursor **打开该业务项目**，再新开 Agent 会话后调用
+skills 或 agents。
+
+### 推荐 Cursor 提示词
+
+| 阶段 | 提示词 |
+| --- | --- |
+| 建基线 | `Use discovery-to-prd skill to turn the current system analysis into repository baseline documents.` |
+| 批准基线 | `PRD baseline approved.` |
+| 拆 Stories | `Use prd-to-stories skill to generate the initial features, stories, roadmap, and story test matrix from the approved baseline.` |
+| 交付 Story | `Use story-pipeline-agent to implement S-001.` |
+| 变更分类 | `Use change-triage to analyze this request against the approved repository evidence: ...` |
+
+交付链：
+
+```text
+story-pipeline-agent
+  -> 设计门禁需要时调用 design-agent
+  -> dev-agent <-> test-agent（最多 3 轮）
+  -> review-agent
+  -> commit、push、创建 Pull Request
+```
+
+### Cursor 注意事项
+
+- 安装或升级时，优先从 myHarness checkout 的 plugin 脚本路径运行 bootstrap，
+  不要只依赖目标项目里复制出来的 `.cursor/skills/bootstrap-harness`。
+- 在本仓库修改 `plugins/my-harness/` 后，执行
+  `python3 scripts/sync_runtime_trees.py --runtime both` 再生双树。
+- 安装或升级后务必新开 Agent 会话，否则 Cursor 可能看不到新的 skills/agents。
+
 ## 快速开始：从发现到 Stories
 
-在目标 Git 仓库中确认 harness 已可用后，把问题陈述、访谈或讨论记录、产品约束、架构想法、已知风险和被否决的方案带入与 Codex 的对话。
+在目标 Git 仓库中确认 harness 已可用后，把问题陈述、访谈或讨论记录、产品约束、架构想法、已知风险和被否决的方案带入与 Codex 或 Cursor 的对话。
 
 ### 1. 生成可长期维护的基线
 
@@ -240,16 +345,23 @@ flowchart LR
 分发仓库包含 Marketplace 和可安装 plugin：
 
 ```text
-.agents/plugins/marketplace.json  myHarness Marketplace catalog
-plugins/my-harness/               Plugin manifest、skills、bootstrap assets 和 templates
+.agents/plugins/marketplace.json  Codex Marketplace 目录
+plugins/my-harness/               权威源：skills、agent YAML、templates
+scripts/sync_runtime_trees.py     从 plugin 再生 .codex/ 与 .cursor/
+.codex/                           预渲染的 Codex agents + skills
+.cursor/                          预渲染的 Cursor agents + skills
 ```
 
-bootstrap 随后安装项目级 agents，而工作流会在目标仓库内生成可长期维护的项目证据。后者应该和代码一起提交，确保未来工作不依赖聊天记忆。
+bootstrap 按所选 runtime 安装项目级 agents 与 skills；工作流会在目标仓库内生成可长期维护的项目证据。后者应该和代码一起提交，确保未来工作不依赖聊天记忆。
 
 ```text
 .codex/
-  agents/                         交付 pipeline 的角色定义
+  agents/                         Codex 角色 agents（*.toml）
   skills/                         可复用的工作流指令
+
+.cursor/
+  agents/                         Cursor 角色 subagents（*.md）
+  skills/                         与 .codex/skills 相同的工作流指令
 
 AGENTS.md                         项目级工程规则与事实来源
 
@@ -260,7 +372,7 @@ docs/
   open-questions.md               未解决问题及其影响
   testing.md                      测试策略和 Story Test Matrix
   current-state.md                当前阶段、风险和下一步建议
-  codex-workflow.md               仓库特定的 Codex 工作流
+  agent-workflow.md               仓库特定的 agent 工作流
   handoff/                        发现阶段的交接材料
   features/                       Feature 级规划记录
   stories/                        可独立交付的 Story 记录
@@ -273,7 +385,8 @@ docs/
 
 有些文件只会在项目需要时生成。例如，确认的工作影响公开 API 或事件契约时，才维护 `docs/api-contract.md`。
 
-Pipeline 使用 `docs/run-logs/README.md` 作为日志格式契约。当前 bundle 尚未提供这个模板，因此采用该 harness 的仓库应先补齐它，或者在正式发布时把它作为模板一并提供。
+Pipeline 使用 `docs/run-logs/README.md` 作为日志格式契约。该模板随 bundle 提供于
+`plugins/my-harness/assets/templates/docs/run-logs/`，并由 bootstrap 安装到目标仓库。
 
 ## Agents
 

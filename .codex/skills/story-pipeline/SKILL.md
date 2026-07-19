@@ -19,6 +19,19 @@ This skill is the procedure followed by `story-pipeline-agent`. It does not sele
 or recursively dispatch a pipeline coordinator; that is the responsibility of the outer
 agent-routing layer.
 
+## Runtime Delegation
+
+Role work must be delegated to the matching role agents. Never simulate those roles in the
+coordinator session.
+
+- **Codex:** spawn project custom agents from `.codex/agents/` (`design-agent`,
+  `dev-agent`, `test-agent`, `review-agent`).
+- **Cursor:** delegate via the Task/subagent tool to project subagents from
+  `.cursor/agents/` with the same names.
+
+If a required delegation is unavailable, stop with the failure report below instead of
+performing that role yourself.
+
 ## Pipeline
 
 1. Read `AGENTS.md` if present and relevant docs.
